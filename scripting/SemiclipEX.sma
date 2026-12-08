@@ -33,10 +33,14 @@ new OrpheuHook:g_hTestEntityPositionPreHook, OrpheuHook:g_hTestEntityPositionPos
 new g_cvarPassthroughSpeed;
 new g_cvarFadeDistance;
 
+public stock const PluginName[] = SCE_PLUGIN_NAME;
+public stock const PluginVersion[] = SCE_PLUGIN_VERSION;
+public stock const PluginAuthor[] = SCE_PLUGIN_AUTHOR;
+public stock const PluginURL[] = SCE_PLUGIN_WEBSITE;
+public stock const PluginDescription[] = SCE_PLUGIN_DESCRIPTION;
+
 public plugin_init()
 {
-    register_plugin(SCE_PLUGIN_NAME, SCE_PLUGIN_VERSION, SCE_PLUGIN_AUTHOR, SCE_PLUGIN_WEBSITE, SCE_PLUGIN_DESCRIPTION);
-
     for (new i = 0; i < MAX_FUNCTIONS; i++)
         arrayset(g_iOriginalGroupInfoBuffer[i], -1, sizeof g_iOriginalGroupInfoBuffer[]);
 
@@ -52,6 +56,7 @@ public plugin_init()
     register_forward(FM_EmitSound, "MetaFwd_EmitSound_Post", true);
     //register_forward(FM_ShouldCollide, "MetaFwd_ShouldCollide_Pre");
     register_forward(FM_RemoveEntity, "MetaFwd_RemoveEntity_Post", true);
+
 
     // These two break semiclip, my original idea was to automatically handle passthrough between shots on semiclip targets 
     // but GoldSrc has forced my hand. The best next thing I could've come up with was to just expose the two internal functions
@@ -395,7 +400,7 @@ public MetaFwd_AddToFullPack_Post(hEntState, iOther, iEdict, iClient, iHostFlags
             if(fDistance < g_fFadeDistance)
             {
                 set_es(hEntState, ES_RenderMode, kRenderTransAlpha);
-                new iRenderAmt = clamp(floatround(255.0 * (fDistance / g_fFadeDistance)), 125, 255);
+                new iRenderAmt = clamp(floatround(255.0 * (fDistance / g_fFadeDistance)), 50, 255);
                 set_es(hEntState, ES_RenderAmt, iRenderAmt);
             }
         }

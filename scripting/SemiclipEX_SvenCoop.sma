@@ -9,9 +9,6 @@
 #include <fakemeta>
 #include <SemiclipEX>
 
-#define PLUGIN_NAME                     "SemiclipEX: Sven Co-op"
-#define PLUGIN_DESCRIPTION              "Sven Co-op support for SemiclipEX"
-
 #define SC_CLASS_NONE               0
 #define SC_CLASS_MACHINE            1
 #define SC_CLASS_PLAYER             2
@@ -43,18 +40,45 @@ enum //relationship types
     R_NM            // (NEMESIS)  A monster Will ALWAYS attack its nemesis, no matter what
 };
 
+public stock const PluginName[] = "SemiclipEX: Sven Co-op";
+public stock const PluginVersion[] = SCE_PLUGIN_VERSION;
+public stock const PluginAuthor[] = SCE_PLUGIN_AUTHOR;
+public stock const PluginURL[] = SCE_PLUGIN_WEBSITE;
+public stock const PluginDescription[] = "Sven Co-op support for SemiclipEX";
+
 public plugin_init()
 {
-	register_plugin(PLUGIN_NAME, SCE_PLUGIN_VERSION, SCE_PLUGIN_AUTHOR, SCE_PLUGIN_WEBSITE, PLUGIN_DESCRIPTION);
+	RegisterHam(Ham_Spawn, "player", "HamForward_PlayerSpawn_Post", true, true);
+	RegisterHam(Ham_SC_Player_SpecialSpawn, "player", "HamForward_PlayerSpawn_Post", true, true);
+	RegisterHam(Ham_SC_SetClassification, "player", "HamForward_PlayerSpawn_Post", true, true);
 
-	RegisterHam(Ham_Spawn, "player", "HamFwd_PlayerSpawn_Post", true, true);
-	RegisterHam(Ham_SC_Player_SpecialSpawn, "player", "HamFwd_PlayerSpawn_Post", true);
-	RegisterHam(Ham_SC_SetClassification, "player", "HamFwd_PlayerSpawn_Post", true);
+	// Apparently SetClassification gets called only in very specific cases, so we also need to check other ways
+	// a player may change classification, such as trigger_change_class and trigger_changevalue. 
+	RegisterHam(Ham_Use, "trigger_change_class", "HamForward_ChangeClassUse_Post", true);
+	RegisterHam(Ham_Use, "trigger_changevalue", "HamForward_ChangeClassUse_Post", true);
 }
 
-public HamFwd_PlayerSpawn_Post(iClient)
+public HamForward_ChangeClassUse_Post(iEntity)
 {
-    RequestFrame("FrameNext_PlayerSpawn_Post", get_user_userid(iClient));
+	RequestFrame("FrameNext_ChangeClassUse_Post");
+}
+
+public FrameNext_ChangeClassUse_Post()
+{
+	new rgPlayers[MAX_PLAYERS], iPlayerCount, iClient;
+	get_players_ex(rgPlayers, iPlayerCount);
+	for(new iIndex = 0; iIndex < iPlayerCount; iIndex++)
+	{
+		iClient = rgPlayers[iIndex];
+
+		if(iClient && is_user_alive(iClient))
+			AdjustSemiClip(iClient);
+	}
+}
+
+public HamForward_PlayerSpawn_Post(iClient)
+{
+	RequestFrame("FrameNext_PlayerSpawn_Post", get_user_userid(iClient));
 }
 
 public FrameNext_PlayerSpawn_Post(iUserId)

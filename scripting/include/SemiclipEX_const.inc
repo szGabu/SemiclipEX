@@ -35,6 +35,6 @@ enum BufferFunction
 
 #define MAX_FUNCTIONS                   64
 
-#define CALIBRATION                     3 //do not change this unless you know what are you doing
+#define CALIBRATION                     0 //do not change this unless you know what are you doing
 
 #pragma dynamic 					    8192
